@@ -1,6 +1,6 @@
 # 📖 USAGE — Agent Workflow
 
-How to use the Agent Workflow skill after installation.
+How to manage and use the Agent Workflow skill across your projects.
 
 ---
 
@@ -9,27 +9,25 @@ How to use the Agent Workflow skill after installation.
 Agent Workflow uses an **opt-in once, remember forever** lifecycle per project:
 
 1. **First Message in a Project (Yes / No Prompt)**
-   - On the first message of a session, if the project root `AGENTS.md` does not yet contain `<!-- agent-workflow -->` (and you haven't declined before), the agent asks **once** whether to install `# WORKING PROTOCOL` into `AGENTS.md`:
-     - **Yes, install (`Evet, kur`):** Creates `AGENTS.md` (or appends to your existing `AGENTS.md` without overwriting anything), activates the protocol, and immediately continues with your original request.
-     - **No, don't ask again (`Hayır, tekrar sorma`):** Saves `{"declined": true}` in `.agents/agent-workflow.json` without creating `AGENTS.md`. Future sessions remember this decision and will not prompt again.
+   - On the first message of a session, if the project root `AGENTS.md` does not yet contain `<!-- agent-workflow:start -->` (and you have not declined before), the agent asks **once** whether to install `# WORKING PROTOCOL` into `AGENTS.md`:
+     - **Yes, install:** Creates `AGENTS.md` (or appends to your existing `AGENTS.md` without overwriting anything), activates the protocol, and immediately continues with your original request.
+     - **No, don't ask again:** Saves `{"declined": true}` in `.agents/agent-workflow.json` without creating `AGENTS.md`. Future sessions remember this decision and will not prompt again.
 2. **Already Installed (`AGENTS.md` Present)**
-   - When `AGENTS.md` already contains `<!-- agent-workflow -->` / `# WORKING PROTOCOL`, the agent loads it automatically on every session without asking or duplicating anything.
-3. **Explicit Trigger Anytime**
-   - You can install (or verify) the workflow at any time — including in projects where you previously selected **No** — by saying one of the trigger phrases:
-     - English: `init workflow`, `install workflow`, `setup agent workflow`
-     - Turkish: `workflow kur`, `protokolü ekle`, `workflow başlat`, `ajan workflow oluştur`
-   - If `AGENTS.md` already has the protocol, the agent simply confirms it is already present and makes no edits.
-   - If missing, it appends `# WORKING PROTOCOL` to `AGENTS.md` and clears any previous `declined` state.
+   - When `AGENTS.md` already contains `# WORKING PROTOCOL`, the agent loads it automatically on every session without asking or duplicating anything.
+3. **Project-Level Commands (`install` & `remove`)**
+   - **`agent-workflow install`** — Installs `# WORKING PROTOCOL` into `AGENTS.md` at any time (overriding any prior **No** decision). If already present, the agent confirms it is installed and makes no changes.
+   - **`agent-workflow remove`** — Removes only the `<!-- agent-workflow:start -->` ... `<!-- agent-workflow:end -->` block from `AGENTS.md` (preserving any other custom project rules, or deleting `AGENTS.md` if nothing else remains) and sets `{"declined": true}` in `.agents/agent-workflow.json` so future sessions do not prompt automatically. Existing `.agent-docs/` files are preserved.
 
-## 💬 Example Prompts
+## 💬 Commands & Example Prompts
 
-**Install on demand (or after previously declining)**
+**Install workflow into the current project**
 ```text
-init workflow
+agent-workflow install
 ```
-or in Turkish:
+
+**Remove workflow from the current project**
 ```text
-workflow kur
+agent-workflow remove
 ```
 
 **Start a feature with project memory**
@@ -46,7 +44,7 @@ Review this module (do not edit).
 
 ## 🗂️ Manual Setup (without skill discovery)
 
-If your coding tool reads `AGENTS.md` from the project root on every session but does not use skill directories, copy the `# WORKING PROTOCOL` section from `SKILL.md` (everything between `<!-- BEGIN PROTOCOL -->` and `<!-- END PROTOCOL -->`) into your project root `AGENTS.md`.
+If your coding tool reads `AGENTS.md` from the project root on every session but does not support skill directories, copy the block from `<!-- agent-workflow:start -->` through `<!-- agent-workflow:end -->` in `SKILL.md` directly into your project root `AGENTS.md`.
 
 ## 🧠 Project Memory Files
 
@@ -57,7 +55,7 @@ Once `# WORKING PROTOCOL` is active in `AGENTS.md`, the agent maintains two file
 | `.agent-docs/PROJECT.md` | Purpose, stack, build/test commands, module map, conventions (~50 lines max) |
 | `.agent-docs/CHANGE.md` | 1–3 one-line changelog bullets per topic under `## YYYY-MM-DD` / `### [Topic]` |
 
-If you declined the workflow prompt, `.agents/agent-workflow.json` stores `{"declined": true}` so the agent remembers not to ask again. Delete that file or say `init workflow` / `workflow kur` whenever you change your mind.
+If you declined or removed the workflow, `.agents/agent-workflow.json` stores `{"declined": true}` so the agent remembers not to ask again. Run `agent-workflow install` whenever you want to enable it.
 
 ## ✅ What to Expect
 
@@ -74,11 +72,12 @@ With the protocol installed in `AGENTS.md`, the agent will:
 
 **The first-turn prompt did not appear**
 - Verify `SKILL.md` is directly inside the skill directory (`~/.agents/skills/agent-workflow/SKILL.md` or `~/.claude/skills/agent-workflow/SKILL.md`), not nested in an extra subfolder.
-- Check if `.agents/agent-workflow.json` has `"declined": true` from an earlier session, or if `AGENTS.md` already contains `<!-- agent-workflow -->`.
-- Smaller/faster models can occasionally skip first-turn skill discovery; say `init workflow` or `workflow kur` once to write `# WORKING PROTOCOL` into `AGENTS.md` permanently.
+- Check if `.agents/agent-workflow.json` has `"declined": true` from an earlier session, or if `AGENTS.md` already contains `<!-- agent-workflow:start -->`.
+- Smaller/faster models can occasionally skip first-turn skill discovery; run `agent-workflow install` once in chat to write `# WORKING PROTOCOL` into `AGENTS.md` permanently.
 
-**Resetting a "No" (`declined`) decision**
-- Simply type `init workflow` or `workflow kur` in chat (which overrides `"declined": true`), or delete `.agents/agent-workflow.json`.
+**Re-enabling after declining or removing**
+- Type `agent-workflow install` in chat (which overrides `"declined": true`), or delete `.agents/agent-workflow.json`.
 
 **Existing `AGENTS.md` in the project**
-- Agent Workflow never overwrites an existing `AGENTS.md`; it appends `# WORKING PROTOCOL` to the end if `<!-- agent-workflow -->` is not already present.
+- `agent-workflow install` never overwrites an existing `AGENTS.md`; it appends `# WORKING PROTOCOL` to the end.
+- `agent-workflow remove` strips only the `<!-- agent-workflow:start -->` ... `<!-- agent-workflow:end -->` section and leaves the rest of your `AGENTS.md` intact.

@@ -1,42 +1,55 @@
 ---
 name: agent-workflow
-description: "Project workflow bootstrapper and WORKING PROTOCOL installer. Load on the FIRST turn of every new session (unless AGENTS.md containing '<!-- agent-workflow -->' is already loaded in context), AND whenever the user explicitly asks to set up the workflow with phrases like 'init workflow', 'install workflow', 'setup agent workflow', 'workflow kur', 'workflow başlat', 'ajan workflow oluştur', or 'protokolü ekle'."
+description: "Project workflow manager and WORKING PROTOCOL installer for AGENTS.md. Load on the FIRST turn of every new session (unless AGENTS.md containing '<!-- agent-workflow:start -->' or '<!-- agent-workflow -->' is already loaded in context), AND whenever the user runs 'agent-workflow install' or 'agent-workflow remove' (or asks to install/remove the agent-workflow protocol)."
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
-# AGENT WORKFLOW BOOTSTRAP
+# AGENT WORKFLOW MANAGER
 
-Execute this state machine before handling the user's task:
+Execute the matching case below before handling the user's task. Always reply and ask prompts in the user's language.
 
-## Case 1: Explicit Install Trigger ("init workflow", "install workflow", "setup agent workflow", "workflow kur", "protokolü ekle", "workflow başlat")
-An explicit trigger always overrides any previous "No" (`declined`) decision.
+## Case 1: Install Command (`agent-workflow install`)
+Triggered when the user runs `agent-workflow install` (or explicitly asks to install/enable `agent-workflow`). This overrides any previous `declined` state.
 
-1. Read `AGENTS.md` in the project root (if it exists).
-2. **Already installed:** If `AGENTS.md` already contains `<!-- agent-workflow -->` or `# WORKING PROTOCOL`, do **not** modify `AGENTS.md`. Reply in one concise line (in the user's language) that the working protocol is already present in `AGENTS.md` and no changes were made.
-3. **Not installed:**
-   - Respect any active scope lock ("review only", "do not edit"); if locked, report it and stop.
-   - If `AGENTS.md` exists, append a blank line followed by the protocol block between `BEGIN PROTOCOL` and `END PROTOCOL` below (excluding the `BEGIN PROTOCOL` / `END PROTOCOL` lines, keeping `<!-- agent-workflow -->`) to the end of `AGENTS.md`. Never overwrite existing `AGENTS.md` content.
-   - If `AGENTS.md` does not exist, create `AGENTS.md` with that protocol block.
+1. Respect any active scope lock ("review only", "do not edit"); if locked, report it and stop.
+2. Read `AGENTS.md` in the project root (if it exists).
+3. **Already installed:** If `AGENTS.md` already contains `<!-- agent-workflow:start -->`, `<!-- agent-workflow -->`, or `# WORKING PROTOCOL`, do **not** modify `AGENTS.md`. Reply in one concise line that Agent Workflow is already installed in `AGENTS.md`.
+4. **Not installed:**
+   - Copy the exact block from `<!-- agent-workflow:start -->` through `<!-- agent-workflow:end -->` (inclusive) below.
+   - If `AGENTS.md` exists, append a blank line followed by that block to the end of `AGENTS.md`. Never overwrite existing `AGENTS.md` content.
+   - If `AGENTS.md` does not exist, create `AGENTS.md` containing that block.
    - If `.agents/agent-workflow.json` exists, update it to `{"declined": false, "installed": true}`.
-   - Reply in one concise line (in the user's language) that `# WORKING PROTOCOL` was added to `AGENTS.md` and is now active for this project.
+   - Reply in one concise line that `# WORKING PROTOCOL` was installed into `AGENTS.md` and is now active for this project.
 
-## Case 2: Automatic First-Turn Check (any other first message in a session)
-1. **Check `AGENTS.md`:** Check whether `AGENTS.md` in context (or by reading `AGENTS.md` in the project root) already contains `<!-- agent-workflow -->` or `# WORKING PROTOCOL`.
+## Case 2: Remove Command (`agent-workflow remove`)
+Triggered when the user runs `agent-workflow remove` (or explicitly asks to remove/uninstall `agent-workflow` from the project).
+
+1. Respect any active scope lock ("review only", "do not edit"); if locked, report it and stop.
+2. Read `AGENTS.md` in the project root (if it exists).
+3. **Not installed:** If `AGENTS.md` does not exist or does not contain `<!-- agent-workflow:start -->`, `<!-- agent-workflow -->`, or `# WORKING PROTOCOL`:
+   - Write `{"declined": true}` to `.agents/agent-workflow.json` so the automatic prompt stays suppressed.
+   - Reply in one concise line that Agent Workflow is not present in `AGENTS.md`.
+4. **Installed:**
+   - Remove **only** the `<!-- agent-workflow:start -->` ... `<!-- agent-workflow:end -->` block (or legacy `<!-- agent-workflow -->` `# WORKING PROTOCOL` block through section 6) from `AGENTS.md`, preserving all other instructions in `AGENTS.md`.
+   - If `AGENTS.md` has no remaining non-whitespace content after removal, delete `AGENTS.md`; otherwise save the cleaned `AGENTS.md`.
+   - Write `{"declined": true}` to `.agents/agent-workflow.json` so future sessions do not re-prompt automatically unless the user runs `agent-workflow install`.
+   - Do **not** delete `.agent-docs/` automatically; if `.agent-docs/` exists, mention in the same reply that `.agent-docs/` was preserved.
+   - Reply in one concise line confirming that Agent Workflow was removed from `AGENTS.md`.
+
+## Case 3: Automatic First-Turn Onboarding (first message in a session)
+1. **Check `AGENTS.md`:** Check whether `AGENTS.md` in context (or by reading `AGENTS.md` in the project root) already contains `<!-- agent-workflow:start -->`, `<!-- agent-workflow -->`, or `# WORKING PROTOCOL`.
    - **If present:** Do **not** ask anything and do **not** edit `AGENTS.md`. Follow the protocol and handle the user's request directly.
-2. **Check remembered "No" decision:** Try reading `.agents/agent-workflow.json` in the project root.
-   - **If it exists and `"declined": true`:** Do **not** ask again (neither in this session nor in future sessions). Proceed directly with the user's request.
-3. **Respect scope locks:** If the user's message forbids file changes ("review only", "do not edit", "sadece incele"), do not prompt or write files; handle their request directly.
+2. **Check remembered decision:** Try reading `.agents/agent-workflow.json` in the project root.
+   - **If it exists and `"declined": true`:** Do **not** ask again (in this session or future sessions). Proceed directly with the user's request.
+3. **Respect scope locks:** If the user's message forbids file changes ("review only", "do not edit"), do not prompt or write files; handle their request directly.
 4. **Prompt Yes / No once:** Ask the user in their language using the `question` tool (or a 1-line Yes/No prompt if no structured question tool is available):
    - **Header:** `Agent Workflow`
-   - **Question (match user's language):**
-     - EN: `Install the fixed WORKING PROTOCOL into this project's AGENTS.md?`
-     - TR: `Bu projeye sabit çalışma protokolü (AGENTS.md workflow) kurulsun mu?`
-   - **Option 1 — Yes (`Yes, install` / `Evet, kur`):** Create or append the protocol block (between `BEGIN PROTOCOL` and `END PROTOCOL`, keeping `<!-- agent-workflow -->`) into project root `AGENTS.md`. Then immediately follow the protocol and fulfill the user's original message.
-   - **Option 2 — No (`No, don't ask again` / `Hayır, tekrar sorma`):** Write `{"declined": true}` to `.agents/agent-workflow.json` in the project root so this choice is remembered across sessions (until the user explicitly triggers installation). Do not create or modify `AGENTS.md`, never ask again, and immediately fulfill the user's original message.
+   - **Question (translated to the user's language):** `Install the fixed WORKING PROTOCOL into this project's AGENTS.md?`
+   - **Option 1 — Yes (e.g., `Yes, install`):** Create or append the `<!-- agent-workflow:start -->` ... `<!-- agent-workflow:end -->` block into project root `AGENTS.md`, then immediately follow the protocol and fulfill the user's original message.
+   - **Option 2 — No (e.g., `No, don't ask again`):** Write `{"declined": true}` to `.agents/agent-workflow.json` in the project root so this choice is remembered across sessions (until the user explicitly runs `agent-workflow install`). Do not create or modify `AGENTS.md`, never ask again, and immediately fulfill the user's original message.
 
-<!-- BEGIN PROTOCOL -->
-<!-- agent-workflow -->
+<!-- agent-workflow:start -->
 # WORKING PROTOCOL
 
 ## 1. Language
@@ -70,4 +83,4 @@ Skip `skill` calls for Q&A and tiny edits. On any non-trivial task (UI, dashboar
 - Run the relevant build/lint/test (and loaded skill check script when applicable), verify the fix, and for non-trivial changes test one hard edge case.
 - If verification still fails after 2–3 attempts, stop, revert only your broken part, keep what works, and report the exact error.
 - Confirm `.agent-docs/CHANGE.md` is updated when required, and report only what you actually ran and observed.
-<!-- END PROTOCOL -->
+<!-- agent-workflow:end -->

@@ -22,10 +22,11 @@ Agent Workflow gives your coding agent a repeatable working protocol: project me
 
 Agent Workflow is a project onboarding and engineering protocol skill for AI coding agents.
 
-When you start working in a project, it checks whether `# WORKING PROTOCOL` is installed in the project root `AGENTS.md`:
-- **First-chat onboarding:** Asks once (**Yes / No**) whether to install the fixed workflow into `AGENTS.md`.
+Once the skill is installed, it manages `# WORKING PROTOCOL` inside each project's root `AGENTS.md`:
+- **First-session onboarding:** Asks once (**Yes / No**) whether to install the fixed workflow into `AGENTS.md`.
 - **Remembers "No":** If you decline, it saves `{"declined": true}` in `.agents/agent-workflow.json` and never asks again in future sessions.
-- **On-demand trigger:** Whenever you say `"init workflow"` (or `"workflow kur"`), it checks `AGENTS.md` — appending the protocol if missing (even after a previous "No"), or doing nothing if already present.
+- **Project-level install (`agent-workflow install`):** Installs `# WORKING PROTOCOL` into `AGENTS.md` on demand (even after declining earlier), or reports that it is already installed without making duplicate edits.
+- **Project-level removal (`agent-workflow remove`):** Cleanly removes only the `# WORKING PROTOCOL` block from `AGENTS.md` while preserving any other custom instructions in `AGENTS.md`.
 
 Once written to `AGENTS.md`, the agent follows a consistent, high-leverage protocol in every session: read project memory before making changes, load the right skill before writing code, reuse existing patterns instead of inventing new ones, verify before replying, and never touch secrets or run destructive commands unasked.
 
@@ -135,25 +136,32 @@ ls -la ~/.agents/skills/agent-workflow/
 
 ---
 
-## 💡 Usage
+## 💡 Project Setup & Usage
 
-Agent Workflow follows a clean **opt-in once, remember forever** flow per project:
+After installing the skill globally, open your coding agent inside any project to activate or remove the workflow per project.
 
-1. **First Session Prompt (Yes / No):** On your first message in a project without `# WORKING PROTOCOL` in `AGENTS.md`, the agent asks once whether to install it:
-   - **Yes (`Yes, install` / `Evet, kur`):** Creates or appends `# WORKING PROTOCOL` into `AGENTS.md` (without overwriting existing instructions) and immediately continues with your task.
-   - **No (`No, don't ask again` / `Hayır, tekrar sorma`):** Stores `{"declined": true}` in `.agents/agent-workflow.json` so future sessions remember your preference and never ask again.
-2. **Automatic in Every Future Session:** Once written into `AGENTS.md`, `AGENTS.md`-aware agents load the protocol automatically in every conversation with zero extra prompting.
-3. **Explicit Trigger Anytime:** Even if you previously selected **No**, you can install (or check) the workflow at any time with a trigger phrase — if already present in `AGENTS.md`, it reports that and makes no changes.
+### 1. Automatic First-Session Prompt
+On your first message in a project that does not yet have `# WORKING PROTOCOL` in `AGENTS.md`, the agent asks once (**Yes / No**):
+- **Yes, install:** Creates `AGENTS.md` (or appends to an existing `AGENTS.md` without overwriting your rules) and immediately continues with your request.
+- **No, don't ask again:** Stores `{"declined": true}` in `.agents/agent-workflow.json` so future sessions remember your decision and never prompt again.
 
-**Trigger phrases (English & Turkish)**
+Once installed in `AGENTS.md`, `AGENTS.md`-aware agents load the protocol automatically in every conversation.
+
+### 2. Install Per Project (`agent-workflow install`)
+Run this prompt in chat at any time to install `# WORKING PROTOCOL` into the current project's `AGENTS.md` (even if you previously selected **No**). If it is already present in `AGENTS.md`, the agent reports that and makes no changes:
+
 ```text
-init workflow
-install workflow
-setup agent workflow
-workflow kur
-protokolü ekle
-workflow başlat
+agent-workflow install
 ```
+
+### 3. Remove From a Project (`agent-workflow remove`)
+Run this prompt in chat to remove `# WORKING PROTOCOL` from the current project's `AGENTS.md`. Any other custom instructions in `AGENTS.md` and existing `.agent-docs/` files are preserved, and automatic prompts stay disabled for that project until you run `agent-workflow install` again:
+
+```text
+agent-workflow remove
+```
+
+### 4. Everyday Prompts
 
 **Start a feature with project memory**
 ```text
@@ -170,9 +178,9 @@ Full lifecycle details, manual `AGENTS.md` setup, and troubleshooting: [USAGE.md
 
 ---
 
-## 🔄 Updating
+## 🔄 Updating & Uninstalling the Skill
 
-Already installed Agent Workflow? Update it using Git.
+### Update via Git
 
 **Claude Code – Global**
 ```bash
@@ -186,7 +194,21 @@ cd ~/.agents/skills/agent-workflow
 git pull
 ```
 
-For project-level installations, run `git pull` inside the corresponding project skill directory.
+For project-level skill installations, run `git pull` inside the corresponding project skill directory.
+
+### Uninstall the Skill Directory
+
+To remove the global skill directory completely:
+
+```bash
+# Claude Code
+rm -rf ~/.claude/skills/agent-workflow
+
+# Kilo Code / OpenClaw / Compatible Agents
+rm -rf ~/.agents/skills/agent-workflow
+```
+
+*(Note: To remove `# WORKING PROTOCOL` from a specific project's `AGENTS.md` before or instead of deleting the global skill, run `agent-workflow remove` inside that project first.)*
 
 ---
 
