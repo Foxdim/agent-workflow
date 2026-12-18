@@ -20,11 +20,14 @@ Agent Workflow gives your coding agent a repeatable working protocol: project me
 
 ## 🚀 What is Agent Workflow?
 
-Agent Workflow is a behavior skill for AI coding agents.
+Agent Workflow is a project onboarding and engineering protocol skill for AI coding agents.
 
-It defines how the agent should approach real work: read project memory before making changes, load the right skill before writing code, reuse existing patterns instead of inventing new ones, verify before replying, and never touch secrets or run destructive commands unasked.
+When you start working in a project, it checks whether `# WORKING PROTOCOL` is installed in the project root `AGENTS.md`:
+- **First-chat onboarding:** Asks once (**Yes / No**) whether to install the fixed workflow into `AGENTS.md`.
+- **Remembers "No":** If you decline, it saves `{"declined": true}` in `.agents/agent-workflow.json` and never asks again in future sessions.
+- **On-demand trigger:** Whenever you say `"init workflow"` (or `"workflow kur"`), it checks `AGENTS.md` — appending the protocol if missing (even after a previous "No"), or doing nothing if already present.
 
-Instead of ad-hoc, inconsistent agent behavior, Agent Workflow enforces a small set of high-leverage rules that apply to every task, in every project.
+Once written to `AGENTS.md`, the agent follows a consistent, high-leverage protocol in every session: read project memory before making changes, load the right skill before writing code, reuse existing patterns instead of inventing new ones, verify before replying, and never touch secrets or run destructive commands unasked.
 
 ## ✨ Features
 
@@ -134,46 +137,36 @@ ls -la ~/.agents/skills/agent-workflow/
 
 ## 💡 Usage
 
-This skill works passively: once installed, the agent follows the protocol on every task automatically. No special prompt required.
+Agent Workflow follows a clean **opt-in once, remember forever** flow per project:
 
-Full details, prompting tips and troubleshooting: [USAGE.md](USAGE.md).
+1. **First Session Prompt (Yes / No):** On your first message in a project without `# WORKING PROTOCOL` in `AGENTS.md`, the agent asks once whether to install it:
+   - **Yes (`Yes, install` / `Evet, kur`):** Creates or appends `# WORKING PROTOCOL` into `AGENTS.md` (without overwriting existing instructions) and immediately continues with your task.
+   - **No (`No, don't ask again` / `Hayır, tekrar sorma`):** Stores `{"declined": true}` in `.agents/agent-workflow.json` so future sessions remember your preference and never ask again.
+2. **Automatic in Every Future Session:** Once written into `AGENTS.md`, `AGENTS.md`-aware agents load the protocol automatically in every conversation with zero extra prompting.
+3. **Explicit Trigger Anytime:** Even if you previously selected **No**, you can install (or check) the workflow at any time with a trigger phrase — if already present in `AGENTS.md`, it reports that and makes no changes.
 
-### 🗂️ Alternative: Project AGENTS.md (no skill system required)
-
-Agents that read `AGENTS.md` from the project root (Kilo, Codex CLI, and other AGENTS.md-aware tools) load it automatically in every session. To enforce the protocol without a skill directory, copy it into your project:
-
-```bash
-curl -o AGENTS.md https://raw.githubusercontent.com/Foxdim/agent-workflow/main/SKILL.md
-```
-
-The protocol persists across all conversations in that project — no skill discovery needed.
-
-You can also invoke it explicitly to reset behavior on a messy session:
-
-**Enforce the protocol**
+**Trigger phrases (English & Turkish)**
 ```text
-Follow your agent-workflow protocol:
-read .agent-docs/ before changing anything,
-and verify the build before replying.
+init workflow
+install workflow
+setup agent workflow
+workflow kur
+protokolü ekle
+workflow başlat
 ```
 
 **Start a feature with project memory**
 ```text
-Implement this feature following the agent-workflow skill.
-Create .agent-docs/PROJECT.md and CHANGE.md if missing.
+Implement this feature following the WORKING PROTOCOL.
+Update .agent-docs/PROJECT.md and CHANGE.md as required.
 ```
 
-**Run a safe review**
+**Run a safe read-only review (scope lock)**
 ```text
 Review this module (do not edit).
-Follow the agent-workflow safety and scope rules.
 ```
 
-**Verify before merge**
-```text
-Before we finish, run the relevant build and tests
-as the agent-workflow verification step requires.
-```
+Full lifecycle details, manual `AGENTS.md` setup, and troubleshooting: [USAGE.md](USAGE.md).
 
 ---
 
