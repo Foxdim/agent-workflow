@@ -117,7 +117,9 @@ After installation, the structure should look like this:
 ```text
 agent-workflow/
 ├── SKILL.md
-└── README.md
+├── README.md
+├── USAGE.md
+└── LICENSE
 ```
 
 **Important:** `SKILL.md` must be directly inside the skill directory.
@@ -133,6 +135,18 @@ ls -la ~/.agents/skills/agent-workflow/
 ## 💡 Usage
 
 This skill works passively: once installed, the agent follows the protocol on every task automatically. No special prompt required.
+
+Full details, prompting tips and troubleshooting: [USAGE.md](USAGE.md).
+
+### 🗂️ Alternative: Project AGENTS.md (no skill system required)
+
+Agents that read `AGENTS.md` from the project root (Kilo, Codex CLI, and other AGENTS.md-aware tools) load it automatically in every session. To enforce the protocol without a skill directory, copy it into your project:
+
+```bash
+curl -o AGENTS.md https://raw.githubusercontent.com/Foxdim/agent-workflow/main/SKILL.md
+```
+
+The protocol persists across all conversations in that project — no skill discovery needed.
 
 You can also invoke it explicitly to reset behavior on a messy session:
 
