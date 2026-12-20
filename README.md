@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/AGENT-WORKFLOW-7C5CFC?style=for-the-badge&logo=githubactions&logoColor=white" />
   <img src="https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge&logo=openai&logoColor=white" />
-  <img src="https://img.shields.io/badge/LICENSE-MIT-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/LICENSE-Apache%202.0-blue?style=for-the-badge" />
 </p>
 
 **A structured engineering protocol for AI coding agents.**
@@ -241,7 +241,7 @@ Every contribution helps make Agent Workflow better.
 
 ## 📄 License
 
-This project is licensed under the **MIT License**.
+This project is licensed under the **Apache License 2.0**.
 
 See the [LICENSE](LICENSE) file for details.
 
