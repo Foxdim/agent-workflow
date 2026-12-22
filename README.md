@@ -3,7 +3,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/AGENT-WORKFLOW-7C5CFC?style=for-the-badge&logo=githubactions&logoColor=white" />
   <img src="https://img.shields.io/badge/AI-CODING%20SKILL-00A67E?style=for-the-badge&logo=openai&logoColor=white" />
-  <img src="https://img.shields.io/badge/LICENSE-MITNC--1.0-red?style=for-the-badge" />
+  <a href="https://github.com/the-shop/mitnc/blob/main/LICENSE"><img src="https://img.shields.io/badge/LICENSE-MITNC--1.0-red?style=for-the-badge" alt="License: MITNC-1.0" /></a>
 </p>
 
 **A structured engineering protocol for AI coding agents.**
